@@ -58,7 +58,7 @@ function drawList() {
     return;
   }
   set(rows, list.map(r => {
-    const c = counts(r), right = r.state === "completed" ? esc(sec(wall(r))) : `<span class="state" data-s="${r.state}">${r.state === "error" ? `${r.http_status ?? ""}${BTI18N.t('monitor.index.error')}` : r.state}</span>`;
+    const c = counts(r), right = r.state === "completed" ? esc(sec(wall(r))) : `<span class="state" data-s="${r.state}">${r.state === "error" ? `${r.http_status ?? ""}${BTI18N.t('monitor.index.error')}` : esc(BTI18N.stateLabel(r.state))}</span>`;
     return `<button type="button" class="mon-row" role="option" data-id="${r.id}" aria-selected="${r.id === selected}">
       <span class="ep">${esc(r.path)}</span><span class="r">${right}</span>
       <span class="meta">${[clock(r.started_at), r.state === "error" ? `HTTP ${r.http_status ?? "–"}` : c.rate ? `${Math.round(c.rate)} tok/s` : ""].filter(Boolean).join(" · ")}</span></button>`;
@@ -196,7 +196,7 @@ function drawDetail() {
   $("#empty").hidden = !!d; $("#sel").hidden = !d;
   if (!d) { set($("#empty"), records.length && !phone() ? BTI18N.t('monitor.detail.pickARequestTo') : ""); return; }
   set($("#d-kick"), [`<b>POST ${esc(d.path)}</b>`, esc(d.model), `${new Date(d.started_at * 1000).toLocaleDateString(BTI18N.tag, { day: "numeric", month: "short" })} ${clock(d.started_at)}`,
-    `<span class="state" data-s="${d.state}">${d.state}</span>`].map(s => `<span>${s}</span>`).join(""));
+    `<span class="state" data-s="${d.state}">${esc(BTI18N.stateLabel(d.state))}</span>`].map(s => `<span>${s}</span>`).join(""));
   set($("#mtabs"), VIEWS.map(([k, label]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === view}">${label}${k === "tools" && d.tools?.length ? ` (${d.tools.length})` : ""}</button>`).join(""));
   set($("#d-body"), view === "read" ? readView(d) : view === "tools" ? toolsView(d) : rawView(d));
   set($("#d-colo"), colophon(d));
